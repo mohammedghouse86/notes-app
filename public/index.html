@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notes</title>
+<style>
+body{font:16px system-ui;max-width:560px;margin:2rem auto;padding:0 1rem;color:#222}
+h1{font-size:1.3rem}small{color:#666}
+form{display:flex;gap:.5rem;margin:1rem 0}
+input{flex:1;padding:.5rem;border:1px solid #bbb;border-radius:6px}
+button{padding:.4rem .8rem;border:0;border-radius:6px;background:#0f6cbd;color:#fff;cursor:pointer}
+button.d{background:#c42b1c}
+li{display:flex;gap:.5rem;align-items:center;padding:.5rem 0;border-bottom:1px solid #eee}
+li span{flex:1}ul{list-style:none;padding:0}
+</style></head><body>
+<h1>Notes <small id="who"></small> <a href="/logout" style="float:right;font-size:.9rem">Log out</a></h1>
+<form id="f"><input id="t" placeholder="New note" autocomplete="off" required><button>Add</button></form>
+<ul id="l"></ul>
+<script>
+const $=id=>document.getElementById(id);
+async function api(m,u,b){
+  const r=await fetch(u,{method:m,headers:{'Content-Type':'application/json'},body:b&&JSON.stringify(b)});
+  if(r.status===401)return location.reload();
+  return r.status===204?null:r.json();
+}
+async function load(){
+  const d=await api('GET','/notes'); $('who').textContent=d.user; $('l').innerHTML='';
+  d.notes.forEach(n=>{
+    const li=document.createElement('li'),s=document.createElement('span');s.textContent=n.text;
+    const e=document.createElement('button');e.textContent='Edit';
+    e.onclick=async()=>{const t=prompt('Edit note',n.text);if(t&&t.trim()){await api('PUT','/notes/'+n.id,{text:t});load();}};
+    const x=document.createElement('button');x.textContent='Delete';x.className='d';
+    x.onclick=async()=>{await api('DELETE','/notes/'+n.id);load();};
+    li.append(s,e,x);$('l').append(li);
+  });
+}
+$('f').onsubmit=async e=>{e.preventDefault();await api('POST','/notes',{text:$('t').value});$('t').value='';load();};
+load();
+</script></body></html>
