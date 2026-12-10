@@ -39,6 +39,7 @@ app.get('/', async (req, res) => {
       delete req.session.state;
       return res.redirect('/');
     }
+    if (!req.query.login) return res.sendFile(path.join(__dirname, 'public', 'home.html'));
     req.session.state = crypto.randomBytes(16).toString('hex');
     const url = await cca.getAuthCodeUrl({ scopes: ['openid', 'profile'], redirectUri: REDIRECT_URI, state: req.session.state });
     res.redirect(url);
